@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>NM Gym Demo — NM Enterprises</title>
+<meta name="description" content="Guided example demo of a gym management system by NM Enterprises." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#075e3a; --green-2:#0a7a4b; --green-dark:#043d27;
+    --mint:#e3f2e9; --mint-2:#cdeedd; --lime:#a8e063;
+    --ink:#12211a; --muted:#5d6f66; --line:#dce7df;
+    --bg:#eef4ef; --card:#ffffff; --amber:#fff3d6; --amber-ink:#7a5200;
+    --red:#c0392b; --red-bg:#fdecea;
+    --shadow:0 24px 60px rgba(4,61,39,.18);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(720px 480px at 12% 8%, #d9ecdf 0%, transparent 60%),
+      radial-gradient(640px 520px at 92% 92%, #d3e9dc 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+  .stage{
+    min-height:100dvh;max-width:1120px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 430px;gap:56px;align-items:center;
+    padding:40px 32px;
+  }
+  /* ---------- side panel (desktop) ---------- */
+  .side .brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+  .brand-mark{
+    width:46px;height:46px;border-radius:13px;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-family:"Sora",sans-serif;font-weight:800;font-size:17px;letter-spacing:.5px;
+  }
+  .brand-name{font-family:"Sora",sans-serif;font-weight:800;font-size:19px;letter-spacing:.4px}
+  .brand-sub{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:1.6px;text-transform:uppercase}
+  .side h1{font-family:"Sora",sans-serif;font-size:clamp(34px,4.2vw,50px);line-height:1.12;margin:0 0 16px;letter-spacing:-.5px}
+  .side h1 .hl{color:var(--green)}
+  .side p.lead{font-size:17px;line-height:1.6;color:var(--muted);margin:0 0 26px;max-width:46ch;font-weight:500}
+  .demo-badge{
+    display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--amber-ink);
+    border:1.5px dashed #e3b93e;font-weight:800;font-size:12.5px;letter-spacing:1.8px;
+    padding:8px 14px;border-radius:999px;margin-bottom:22px;text-transform:uppercase;
+  }
+  .demo-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#e3b93e}
+  .side ul.points{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:14px}
+  .side ul.points li{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15.5px;line-height:1.45}
+  .tick{
+    flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:var(--mint);color:var(--green);
+    display:grid;place-items:center;margin-top:1px;
+  }
+  .side .hint{
+    display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:16px 18px;font-weight:700;font-size:15px;max-width:440px;
+  }
+  .hint .hand{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;animation:bob 1.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @media (prefers-reduced-motion:reduce){.hint .hand,.tap-pill,.spotlight{animation:none!important}}
+
+  /* ---------- phone ---------- */
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{
+    position:relative;width:min(430px,100%);height:min(880px,calc(100dvh - 48px));min-height:620px;
+    background:#f7faf7;border-radius:44px;box-shadow:var(--shadow),0 0 0 10px #10231a,0 0 0 12px #2c463a;
+    overflow:hidden;display:flex;flex-direction:column;
+  }
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:26px;background:#10231a;border-radius:999px;z-index:60}
+  .app-head{
+    padding:48px 20px 14px;background:linear-gradient(160deg,var(--green) 0%,var(--green-dark) 100%);color:#fff;
+    position:relative;z-index:5;
+  }
+  .app-head .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .gym-name{font-family:"Sora",sans-serif;font-weight:800;font-size:20px;letter-spacing:.2px}
+  .gym-sub{font-size:12.5px;opacity:.82;font-weight:600;margin-top:2px}
+  .ex-badge{
+    flex:0 0 auto;background:#ffd94d;color:#5c4300;font-weight:800;font-size:10.5px;letter-spacing:1.4px;
+    padding:7px 10px;border-radius:999px;text-transform:uppercase;
+  }
+  .view-tag{
+    margin-top:14px;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  }
+  .view-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+
+  .app-body{flex:1;position:relative;overflow:hidden}
+  .view{position:absolute;inset:0;padding:14px 18px 210px;overflow-y:auto;scrollbar-width:none;display:none}
+  .view::-webkit-scrollbar{display:none}
+  .view.active{display:block;animation:viewIn .35s ease}
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .greet{font-family:"Sora",sans-serif;font-size:19px;font-weight:700;margin:2px 0 2px}
+  .greet-sub{color:var(--muted);font-size:13.5px;font-weight:600;margin:0 0 16px}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 14px 14px;text-align:left;min-height:118px;display:flex;flex-direction:column;gap:8px;
+    box-shadow:0 4px 14px rgba(4,61,39,.05);width:100%;
+  }
+  .stat .ic{width:40px;height:40px;border-radius:12px;background:var(--mint);color:var(--green);display:grid;place-items:center}
+  .stat.warn .ic{background:var(--amber);color:#9a6a00}
+  .stat.alert .ic{background:var(--red-bg);color:var(--red)}
+  .stat .num{font-family:"Sora",sans-serif;font-size:27px;font-weight:800;line-height:1}
+  .stat .lbl{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.3}
+  .stat .sub{font-size:12px;color:var(--muted);font-weight:600;margin-top:-4px}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:0 4px 14px rgba(4,61,39,.05)}
+  .panel h3{margin:0 0 4px;font-family:"Sora",sans-serif;font-size:15.5px}
+  .panel .p-sub{margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:600}
+  .mini-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #eef3ef}
+  .mini-row:first-of-type{border-top:none}
+  .avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--mint);color:var(--green-dark);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .mini-row .who{flex:1;min-width:0}
+  .mini-row .who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-row .who span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .chip{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--mint);color:var(--green-dark)}
+  .chip.amber{background:var(--amber);color:var(--amber-ink)}
+  .chip.red{background:var(--red-bg);color:var(--red)}
+
+  .screen-title{display:flex;align-items:center;gap:12px;margin:2px 0 4px}
+  .back-ic{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--green);flex:0 0 auto}
+  .screen-title h2{font-family:"Sora",sans-serif;font-size:20px;margin:0}
+  .screen-sub{color:var(--muted);font-size:13.5px;font-weight:600;margin:0 0 16px 50px}
+  .total-bar{
+    display:flex;justify-content:space-between;align-items:center;background:var(--green);color:#fff;
+    border-radius:16px;padding:14px 16px;margin-bottom:14px;
+  }
+  .total-bar .t-lbl{font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.85}
+  .total-bar .t-num{font-family:"Sora",sans-serif;font-size:21px;font-weight:800}
+  .member-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(4,61,39,.05)}
+  .member-card .top{display:flex;align-items:center;gap:11px}
+  .member-card .who{flex:1;min-width:0}
+  .member-card .who b{display:block;font-size:15.5px}
+  .member-card .who span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .amount{font-family:"Sora",sans-serif;font-weight:800;font-size:16.5px;text-align:right}
+  .amount small{display:block;font-family:"Manrope",sans-serif;font-size:11px;color:var(--red);font-weight:800;letter-spacing:.4px}
+  .remind-btn{
+    margin-top:13px;width:100%;min-height:48px;border:none;border-radius:14px;background:#1faa55;color:#fff;
+    font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .remind-btn.soft{background:var(--mint);color:var(--green-dark)}
+  .days-left{font-family:"Sora",sans-serif;font-weight:800;font-size:16.5px;text-align:right;color:#9a6a00}
+  .days-left small{display:block;font-family:"Manrope",sans-serif;font-size:11px;color:var(--muted);font-weight:700}
+
+  .qr-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 18px;text-align:center;box-shadow:0 4px 14px rgba(4,61,39,.05)}
+  .qr-card h3{margin:0 0 3px;font-family:"Sora",sans-serif;font-size:16.5px}
+  .qr-card p{margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.45}
+  .qr-box{width:132px;height:132px;margin:0 auto 12px;border:3px solid var(--green);border-radius:18px;padding:12px;background:#fff;position:relative}
+  .qr-box svg{width:100%;height:100%;display:block}
+  .scan-line{position:absolute;left:10px;right:10px;height:3px;border-radius:3px;background:var(--lime);box-shadow:0 0 10px rgba(168,224,99,.9);animation:scan 2.2s ease-in-out infinite}
+  @keyframes scan{0%,100%{top:16px}50%{top:calc(100% - 19px)}}
+  .num-label{text-align:left;font-size:12.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .num-input{
+    display:grid;place-items:center;width:100%;min-height:50px;border:2px solid var(--mint-2);border-radius:16px;background:#f4faf6;
+    font-family:"Sora",sans-serif;font-size:24px;font-weight:800;text-align:center;color:var(--green-dark);letter-spacing:6px;
+  }
+  .big-btn{
+    margin-top:14px;width:100%;min-height:56px;border:none;border-radius:16px;background:var(--green);color:#fff;
+    font-weight:800;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 10px 22px rgba(7,94,58,.28);
+  }
+
+  .success-hero{text-align:center;padding:2px 0 2px}
+  .success-ring svg{width:32px;height:32px}
+  .success-ring{
+    width:62px;height:62px;margin:0 auto 9px;border-radius:50%;background:var(--green);color:#fff;
+    display:grid;place-items:center;box-shadow:0 0 0 12px var(--mint),0 16px 30px rgba(7,94,58,.3);
+  }
+  .success-hero h2{font-family:"Sora",sans-serif;font-size:22px;margin:0 0 3px}
+  .success-hero p{margin:0;color:var(--muted);font-weight:600;font-size:14px}
+  .streak-bar{
+    margin-top:13px;background:linear-gradient(120deg,#0a7a4b,#075e3a);color:#fff;border-radius:18px;
+    padding:12px 16px;display:flex;align-items:center;gap:14px;
+  }
+  .streak-bar .flame{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
+  .streak-bar b{font-family:"Sora",sans-serif;font-size:18px;display:block}
+  .streak-bar span{font-size:13px;opacity:.88;font-weight:600}
+  .board-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #eef3ef}
+  .board-row:first-of-type{border-top:none}
+  .rank{width:30px;height:30px;border-radius:10px;background:#eef3ef;color:var(--muted);display:grid;place-items:center;font-weight:800;font-size:13.5px;flex:0 0 auto}
+  .rank.first{background:#ffd94d;color:#5c4300}
+  .board-row .who{flex:1}.board-row .who b{display:block;font-size:14.5px}
+  .board-row .who span{font-size:12px;color:var(--muted);font-weight:600}
+  .board-row .days{font-family:"Sora",sans-serif;font-weight:800;font-size:15px;color:var(--green)}
+
+  .goal-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #eef3ef}
+  .goal-row:first-of-type{border-top:none}
+  .goal-check{width:28px;height:28px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+  .goal-check.todo{background:#fff;border:2px solid var(--line);color:transparent}
+  .goal-row .g-txt{flex:1}.goal-row .g-txt b{display:block;font-size:14.5px}
+  .goal-row .g-txt span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .progress-track{height:10px;border-radius:99px;background:var(--mint);overflow:hidden;margin:6px 0 4px}
+  .progress-fill{height:100%;width:75%;border-radius:99px;background:linear-gradient(90deg,var(--green-2),var(--lime))}
+  .trainer-card{display:flex;gap:13px;align-items:flex-start}
+  .trainer-card .avatar{width:42px;height:42px;font-size:15px;background:var(--green);color:#fff}
+
+  /* ---------- tutorial overlay ---------- */
+  .catcher{position:absolute;inset:0;z-index:40;background:transparent;border:none;padding:0;width:100%}
+  .spotlight{
+    position:absolute;z-index:41;border:3px solid #fff;border-radius:22px;background:rgba(255,255,255,.06);
+    box-shadow:0 0 0 9999px rgba(5,26,17,.74),0 0 0 6px rgba(168,224,99,.55),0 18px 40px rgba(0,0,0,.35);
+    padding:0;transition:top .45s cubic-bezier(.4,0,.2,1),left .45s cubic-bezier(.4,0,.2,1),width .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1);
+    animation:pulseRing 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseRing{0%,100%{box-shadow:0 0 0 9999px rgba(5,26,17,.74),0 0 0 5px rgba(168,224,99,.45),0 18px 40px rgba(0,0,0,.35)}
+    50%{box-shadow:0 0 0 9999px rgba(5,26,17,.74),0 0 0 11px rgba(168,224,99,.75),0 18px 40px rgba(0,0,0,.35)}}
+  .spotlight.nudge{animation:nudge .4s ease,pulseRing 1.6s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .tap-pill{
+    position:absolute;z-index:42;transform:translate(-50%,-100%);
+    background:#ffd94d;color:#4a3500;font-weight:800;font-size:14px;letter-spacing:.3px;
+    padding:10px 16px 10px 12px;border-radius:999px;display:flex;align-items:center;gap:7px;
+    box-shadow:0 12px 26px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;
+    animation:tapBob 1.2s ease-in-out infinite;transition:top .45s,left .45s;
+  }
+  .tap-pill::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(45deg);width:14px;height:14px;background:#ffd94d;border-radius:3px}
+  .tap-pill.below{transform:translate(-50%,0)}
+  .tap-pill.below::after{bottom:auto;top:-7px}
+  @keyframes tapBob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+
+  .tour-card{
+    position:absolute;left:14px;right:14px;bottom:14px;z-index:50;background:#fff;border-radius:24px;
+    padding:15px 16px 12px;box-shadow:0 24px 50px rgba(0,0,0,.4);
+    padding-bottom:max(14px,env(safe-area-inset-bottom,0px));
+  }
+  .tour-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .step-count{font-size:11.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--green)}
+  .dots{display:flex;gap:6px}
+  .dots i{width:22px;height:6px;border-radius:99px;background:#e2ece4;display:block;transition:background .3s}
+  .dots i.on{background:var(--green)}
+  .tour-card h2{font-family:"Sora",sans-serif;font-size:18px;margin:0 0 4px;line-height:1.3}
+  .tour-card p{margin:0 0 11px;color:var(--muted);font-size:14px;line-height:1.5;font-weight:500}
+  .tour-card p b{color:var(--ink)}
+  .tour-actions{display:flex;gap:10px}
+  .btn-back,.btn-skip{
+    flex:1;min-height:46px;border-radius:14px;font-weight:800;font-size:14.5px;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .btn-back{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn-back:disabled{opacity:.38;cursor:default}
+  .btn-skip{background:var(--mint);border:1.5px solid var(--mint);color:var(--green-dark)}
+
+  /* ---------- end screen ---------- */
+  .end-view{padding-top:26px;padding-bottom:30px;text-align:center}
+  .end-view .success-ring{margin-bottom:18px}
+  .end-view h2{font-family:"Sora",sans-serif;font-size:26px;margin:0 0 8px;line-height:1.25}
+  .end-view .end-sub{color:var(--muted);font-weight:600;font-size:14.5px;line-height:1.6;margin:0 auto 20px;max-width:32ch}
+  .end-list{text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px 16px;margin-bottom:20px}
+  .end-list .mini-row b{font-size:14.5px}
+  .btn-again{
+    width:100%;min-height:56px;border:none;border-radius:16px;background:var(--green);color:#fff;
+    font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 10px 22px rgba(7,94,58,.28);margin-bottom:12px;
+  }
+  .btn-dm{
+    width:100%;min-height:56px;border-radius:16px;background:#fff;border:2px solid var(--green);color:var(--green-dark);
+    font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;
+  }
+  .dm-handle{margin-top:12px;font-size:13.5px;color:var(--muted);font-weight:700}
+  .dm-handle b{color:var(--green-dark)}
+  .end-brand{margin-top:22px;font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+  .hidden{display:none!important}
+
+  /* ---------- mobile ---------- */
+  @media (max-width:900px){
+    .stage{grid-template-columns:1fr;gap:0;padding:0}
+    .side{display:none}
+    .phone{width:100%;height:100dvh;min-height:0;border-radius:0;box-shadow:none}
+    .notch{display:none}
+    .app-head{padding-top:max(18px,env(safe-area-inset-top,0px))}
+  }
+  @media (max-width:900px) and (max-height:700px){
+    .view{padding-bottom:196px}
+    .stat{min-height:104px;padding:13px 12px 11px}
+    .stat .num{font-size:23px}
+    .qr-box{width:138px;height:138px}
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <!-- Desktop side panel -->
+  <section class="side" aria-label="About this demo">
+    <div class="brand">
+      <div class="brand-mark">NM</div>
+      <div>
+        <div class="brand-name">NM Enterprises</div>
+        <div class="brand-sub">Systems for small businesses</div>
+      </div>
+    </div>
+    <span class="demo-badge">Example Demo</span>
+    <h1>Your gym, <span class="hl">fully in control</span> — from your phone.</h1>
+    <p class="lead">Attendance, pending fees, memberships and member goals in one simple page. No app to download, nothing complicated to learn.</p>
+    <ul class="points">
+      <li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>See who is present, who has not paid, and whose membership is ending</li>
+      <li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Members mark attendance by scanning a QR code on the gym wall</li>
+      <li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Streaks and a leaderboard keep members coming back</li>
+    </ul>
+    <div class="hint">
+      <span class="hand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V5a1.5 1.5 0 0 1 3 0v5m0-6.5a1.5 1.5 0 0 1 3 0V10m0-5a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1c-2.8 0-4.7-1.2-6.2-3.6L4 12.6c-.5-.9-.2-2 .7-2.4.8-.4 1.8-.1 2.3.7L9 14"/></svg></span>
+      <span>Try the guided demo — just tap the highlighted area, like a game.</span>
+    </div>
+  </section>
+
+  <!-- Phone -->
+  <div class="phone-wrap">
+    <div class="phone" id="phone">
+      <div class="notch" aria-hidden="true"></div>
+
+      <header class="app-head">
+        <div class="row">
+          <div>
+            <div class="gym-name">Example Gym</div>
+            <div class="gym-sub">Powered by NM Enterprises</div>
+          </div>
+          <span class="ex-badge">Example Demo</span>
+        </div>
+        <span class="view-tag"><span class="dot"></span><span id="viewTag">Owner View</span></span>
+      </header>
+
+      <div class="app-body" id="appBody">
+
+        <!-- STEP 1 : Owner dashboard -->
+        <section class="view" data-view="1" aria-label="Owner dashboard">
+          <p class="greet">Good morning, Owner</p>
+          <p class="greet-sub">Here is your gym at a glance, today.</p>
+          <div class="stat-grid" id="target-1">
+            <div class="stat">
+              <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>
+              <span class="num">42</span>
+              <span class="lbl">Present Today</span>
+              <span class="sub">of 128 members</span>
+            </div>
+            <div class="stat alert">
+              <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+              <span class="num">8</span>
+              <span class="lbl">Pending Fees</span>
+              <span class="sub">₹12,400 to collect</span>
+            </div>
+            <div class="stat warn">
+              <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg></span>
+              <span class="num">5</span>
+              <span class="lbl">Memberships Expiring</span>
+              <span class="sub">in the next 7 days</span>
+            </div>
+            <div class="stat">
+              <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <span class="num">128</span>
+              <span class="lbl">Member List</span>
+              <span class="sub">all members, one tap</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Checked in just now</h3>
+            <p class="p-sub">Live attendance from the wall QR code</p>
+            <div class="mini-row"><span class="avatar">AK</span><span class="who"><b>Aarav Kapoor</b><span>Member No. 01 · 6:42 AM</span></span><span class="chip">Present</span></div>
+            <div class="mini-row"><span class="avatar">PS</span><span class="who"><b>Priya Sharma</b><span>Member No. 14 · 6:38 AM</span></span><span class="chip">Present</span></div>
+            <div class="mini-row"><span class="avatar">RV</span><span class="who"><b>Rohan Verma</b><span>Member No. 27 · 6:31 AM</span></span><span class="chip">Present</span></div>
+          </div>
+        </section>
+
+        <!-- STEP 2 : Pending fees -->
+        <section class="view" data-view="2" aria-label="Pending fees">
+          <div class="screen-title">
+            <span class="back-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <h2>Pending Fees</h2>
+          </div>
+          <p class="screen-sub">8 members have not paid yet</p>
+          <div class="total-bar">
+            <span class="t-lbl">Total to collect</span>
+            <span class="t-num">₹12,400</span>
+          </div>
+          <div class="member-card">
+            <div class="top">
+              <span class="avatar">RS</span>
+              <span class="who"><b>Rahul Singh</b><span>Member No. 08 · Due 5 Dec</span></span>
+              <span class="amount">₹1,500<small>5 DAYS LATE</small></span>
+            </div>
+            <div class="remind-btn" id="target-2">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35ZM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63Zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0Z"/></svg>
+              Send WhatsApp Reminder
+            </div>
+          </div>
+          <div class="member-card">
+            <div class="top">
+              <span class="avatar">NK</span>
+              <span class="who"><b>Neha Khan</b><span>Member No. 31 · Due 7 Dec</span></span>
+              <span class="amount">₹1,200<small>3 DAYS LATE</small></span>
+            </div>
+            <div class="remind-btn soft">Send WhatsApp Reminder</div>
+          </div>
+          <div class="member-card">
+            <div class="top">
+              <span class="avatar">VG</span>
+              <span class="who"><b>Vikram Gupta</b><span>Member No. 45 · Due 9 Dec</span></span>
+              <span class="amount">₹1,500<small>1 DAY LATE</small></span>
+            </div>
+            <div class="remind-btn soft">Send WhatsApp Reminder</div>
+          </div>
+        </section>
+
+        <!-- STEP 3 : Memberships expiring -->
+        <section class="view" data-view="3" aria-label="Memberships expiring">
+          <div class="screen-title">
+            <span class="back-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <h2>Memberships Expiring</h2>
+          </div>
+          <p class="screen-sub">Remind them before they stop coming</p>
+          <div class="member-card" id="target-3">
+            <div class="top">
+              <span class="avatar">SM</span>
+              <span class="who"><b>Sneha Mehta</b><span>Member No. 19 · Monthly plan</span></span>
+              <span class="days-left">2 days<small>LEFT</small></span>
+            </div>
+            <div class="remind-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              Send Renewal Reminder
+            </div>
+          </div>
+          <div class="member-card">
+            <div class="top">
+              <span class="avatar">DP</span>
+              <span class="who"><b>Deepak Pal</b><span>Member No. 52 · Quarterly plan</span></span>
+              <span class="days-left">4 days<small>LEFT</small></span>
+            </div>
+            <div class="remind-btn soft">Send Renewal Reminder</div>
+          </div>
+          <div class="member-card">
+            <div class="top">
+              <span class="avatar">AR</span>
+              <span class="who"><b>Anjali Rana</b><span>Member No. 63 · Monthly plan</span></span>
+              <span class="days-left">6 days<small>LEFT</small></span>
+            </div>
+            <div class="remind-btn soft">Send Renewal Reminder</div>
+          </div>
+          <div class="panel">
+            <h3>Renewed this week</h3>
+            <p class="p-sub">Members who came back after a reminder</p>
+            <div class="mini-row"><span class="avatar">KM</span><span class="who"><b>Karan Malhotra</b><span>Renewed for 3 months</span></span><span class="chip">Renewed</span></div>
+          </div>
+        </section>
+
+        <!-- STEP 4 : Member QR attendance -->
+        <section class="view" data-view="4" aria-label="Member attendance">
+          <p class="greet">Member check-in</p>
+          <p class="greet-sub">This is what your member sees.</p>
+          <div class="qr-card">
+            <h3>Scan the gym wall QR code</h3>
+            <p>No app, no password. The member only enters their member number.</p>
+            <div class="qr-box" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="#0b2e1f">
+                <rect x="2" y="2" width="26" height="26" rx="4"/><rect x="8" y="8" width="14" height="14" rx="2" fill="#fff"/><rect x="12" y="12" width="6" height="6"/>
+                <rect x="72" y="2" width="26" height="26" rx="4"/><rect x="78" y="8" width="14" height="14" rx="2" fill="#fff"/><rect x="82" y="12" width="6" height="6"/>
+                <rect x="2" y="72" width="26" height="26" rx="4"/><rect x="8" y="78" width="14" height="14" rx="2" fill="#fff"/><rect x="12" y="82" width="6" height="6"/>
+                <rect x="36" y="4" width="7" height="7"/><rect x="50" y="4" width="7" height="7"/><rect x="43" y="13" width="7" height="7"/><rect x="57" y="13" width="7" height="7"/><rect x="36" y="22" width="7" height="7"/><rect x="57" y="22" width="7" height="7"/>
+                <rect x="4" y="36" width="7" height="7"/><rect x="18" y="43" width="7" height="7"/><rect x="4" y="57" width="7" height="7"/><rect x="18" y="57" width="7" height="7"/>
+                <rect x="36" y="36" width="7" height="7"/><rect x="50" y="43" width="7" height="7"/><rect x="64" y="36" width="7" height="7"/><rect x="43" y="57" width="7" height="7"/><rect x="57" y="57" width="7" height="7"/>
+                <rect x="78" y="36" width="7" height="7"/><rect x="92" y="43" width="7" height="7"/><rect x="78" y="57" width="7" height="7"/><rect x="85" y="50" width="7" height="7"/>
+                <rect x="36" y="72" width="7" height="7"/><rect x="50" y="79" width="7" height="7"/><rect x="36" y="92" width="7" height="7"/><rect x="64" y="72" width="7" height="7"/>
+                <rect x="72" y="72" width="7" height="7"/><rect x="86" y="79" width="7" height="7"/><rect x="79" y="92" width="7" height="7"/><rect x="92" y="92" width="7" height="7"/>
+              </svg>
+              <span class="scan-line"></span>
+            </div>
+            <p class="num-label">Member number</p>
+            <div id="target-4"><div class="num-input" aria-label="Member number 01">01</div>
+            <div class="big-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              Mark Attendance
+            </div></div>
+          </div>
+        </section>
+
+        <!-- STEP 5 : Attendance done, streak, leaderboard -->
+        <section class="view" data-view="5" aria-label="Attendance done and leaderboard">
+          <div class="success-hero">
+            <div class="success-ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h2>Attendance Done</h2>
+            <p>Aarav Kapoor · Member No. 01 · 6:42 AM</p>
+          </div>
+          <div class="streak-bar">
+            <span class="flame"><svg width="24" height="24" viewBox="0 0 24 24" fill="#ffd94d"><path d="M12 2c1 3-1.5 4.6-2.8 6C7.9 9.4 7 10.8 7 12.5A5 5 0 0 0 17 12.5c0-1.2-.4-2.3-1-3.2-.4 1-1 1.7-1.9 2.2.3-3-.7-6.6-2.1-9.5ZM12 22a7 7 0 0 1-7-7c0-2.4 1.2-4.3 2.5-6C9 7.2 10.6 5.4 11 2.6c0-.3.4-.5.7-.3C14.6 4.6 16 7.6 15.9 10c.6-.5 1.1-1.2 1.4-2 .1-.3.5-.4.7-.1C18.8 9.3 19 11 19 12.9A7 7 0 0 1 12 22Z" transform="scale(.92) translate(1,1)"/></svg></span>
+            <span><b>12-day streak</b><span>Keep it going — do not break the chain</span></span>
+          </div>
+          <div class="panel" id="target-5">
+            <h3>This week's leaderboard</h3>
+            <p class="p-sub">Most consistent members at your gym</p>
+            <div class="board-row"><span class="rank first">1</span><span class="avatar">AK</span><span class="who"><b>Aarav Kapoor</b><span>Member No. 01</span></span><span class="days">12 days</span></div>
+            <div class="board-row"><span class="rank">2</span><span class="avatar">PS</span><span class="who"><b>Priya Sharma</b><span>Member No. 14</span></span><span class="days">11 days</span></div>
+            <div class="board-row"><span class="rank">3</span><span class="avatar">RV</span><span class="who"><b>Rohan Verma</b><span>Member No. 27</span></span><span class="days">10 days</span></div>
+          </div>
+        </section>
+
+        <!-- STEP 6 : Goal tick + trainer approval -->
+        <section class="view" data-view="6" aria-label="Member goals and trainer approval">
+          <p class="greet">Aarav's weekly goal</p>
+          <p class="greet-sub">Members tick their goals. The trainer approves.</p>
+          <div class="panel" style="margin-top:0">
+            <h3>Week goal progress</h3>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <p class="p-sub" style="margin-bottom:6px">3 of 4 goals completed</p>
+            <div class="goal-row">
+              <span class="goal-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="g-txt"><b>4 workouts this week</b></span>
+              <span class="chip">Done</span>
+            </div>
+            <div class="goal-row">
+              <span class="goal-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="g-txt"><b>Protein goal, 5 days</b></span>
+              <span class="chip">Done</span>
+            </div>
+            <div class="goal-row">
+              <span class="goal-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="g-txt"><b>10,000 steps daily</b></span>
+              <span class="chip">Done</span>
+            </div>
+            <div class="goal-row">
+              <span class="goal-check todo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="g-txt"><b>Weight check on Sunday</b></span>
+              <span class="chip amber">Pending</span>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:11px">
+            <div class="trainer-card">
+              <span class="avatar">TR</span>
+              <span>
+                <h3>Trainer approval</h3>
+                <p class="p-sub" style="margin-bottom:0">The trainer checks the ticked goals and approves them.</p>
+              </span>
+            </div>
+            <div class="big-btn" id="target-6">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+              Approve Goals
+            </div>
+          </div>
+        </section>
+
+        <!-- END -->
+        <section class="view end-view" data-view="end" aria-label="Demo complete">
+          <div class="success-ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h2>That is the full system.</h2>
+          <p class="end-sub">One simple page for your gym — attendance, fees, renewals and member motivation, all handled.</p>
+          <div class="end-list">
+            <div class="mini-row"><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="who"><b>Owner dashboard</b><span>Present today, pending fees, expiring memberships</span></span></div>
+            <div class="mini-row"><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="who"><b>QR attendance</b><span>Members check in with just their number</span></span></div>
+            <div class="mini-row"><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="who"><b>Streaks and leaderboard</b><span>Members stay regular, renewals go up</span></span></div>
+            <div class="mini-row"><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="who"><b>Goals with trainer approval</b><span>Progress members can see and trust</span></span></div>
+          </div>
+          <button class="btn-again" id="btnAgain" type="button">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
+            Watch Demo Again
+          </button>
+          <a class="btn-dm" href="https://www.instagram.com/nm.enterprises.rajpura/" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+            DM us for a demo
+          </a>
+          <p class="dm-handle">Instagram · <b>@nm.enterprises.rajpura</b></p>
+          <p class="end-brand">NM Enterprises · Example Demo</p>
+        </section>
+
+        <!-- Tutorial layers -->
+        <button class="catcher" id="catcher" type="button" aria-label="Tap the highlighted area to continue" tabindex="-1"></button>
+        <button class="spotlight" id="spotlight" type="button" aria-label="Tap here to continue the demo"></button>
+        <div class="tap-pill" id="tapPill" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V5a1.5 1.5 0 0 1 3 0v5m0-6.5a1.5 1.5 0 0 1 3 0V10m0-5a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1c-2.8 0-4.7-1.2-6.2-3.6L4 12.6c-.5-.9-.2-2 .7-2.4.8-.4 1.8-.1 2.3.7L9 14"/></svg>
+          Tap here
+        </div>
+      </div>
+
+      <!-- Tour instruction card -->
+      <div class="tour-card" id="tourCard" role="dialog" aria-live="polite" aria-label="Demo guide">
+        <div class="tour-top">
+          <span class="step-count" id="stepCount">Step 1 of 6</span>
+          <span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <h2 id="tourTitle"></h2>
+        <p id="tourText"></p>
+        <div class="tour-actions">
+          <button class="btn-back" id="btnBack" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            Back
+          </button>
+          <button class="btn-skip" id="btnSkip" type="button">Skip Demo</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var steps = [
+    { view:"1", tag:"Owner View",
+      title:"Your whole gym, one screen",
+      text:"You see <b>Present Today, Pending Fees, Memberships Expiring</b> and your <b>Member List</b> in one place. Tap the highlighted boxes." },
+    { view:"2", tag:"Owner View",
+      title:"Pending fees, no notebook",
+      text:"Whoever has not paid is listed with amount and due date. One tap sends a <b>WhatsApp reminder</b>." },
+    { view:"3", tag:"Owner View",
+      title:"Catch expiring memberships early",
+      text:"See whose membership ends soon and send a <b>renewal reminder</b> before they stop coming." },
+    { view:"4", tag:"Member View",
+      title:"Members check in by QR code",
+      text:"The wall QR code opens this page. The member enters <b>only their number — 01</b> — and taps Mark Attendance." },
+    { view:"5", tag:"Member View",
+      title:"Streaks keep members regular",
+      text:"Done in seconds. The member sees their <b>day streak</b> and the <b>leaderboard</b> — daily becomes a habit." },
+    { view:"6", tag:"Trainer View",
+      title:"Goals, ticked and approved",
+      text:"Members tick their weekly goals and the <b>trainer approves</b> them. Motivated members renew." }
+  ];
+
+  var phone = document.getElementById("phone");
+  var appBody = document.getElementById("appBody");
+  var spotlight = document.getElementById("spotlight");
+  var catcher = document.getElementById("catcher");
+  var tapPill = document.getElementById("tapPill");
+  var tourCard = document.getElementById("tourCard");
+  var tourTitle = document.getElementById("tourTitle");
+  var tourText = document.getElementById("tourText");
+  var stepCount = document.getElementById("stepCount");
+  var viewTag = document.getElementById("viewTag");
+  var dots = document.getElementById("dots").children;
+  var btnBack = document.getElementById("btnBack");
+  var btnSkip = document.getElementById("btnSkip");
+  var btnAgain = document.getElementById("btnAgain");
+
+  var current = 0;      // 0..5 tour steps, 6 = end screen
+  var PAD = 8;
+
+  function showView(name){
+    var views = appBody.querySelectorAll(".view");
+    for (var i = 0; i < views.length; i++){
+      var v = views[i];
+      var active = v.getAttribute("data-view") === name;
+      v.classList.toggle("active", active);
+      if (active) v.scrollTop = 0;
+    }
+  }
+
+  function placeSpotlight(){
+    if (current >= steps.length) return;
+    var target = document.getElementById("target-" + (current + 1));
+    if (!target) return;
+    var bodyRect = appBody.getBoundingClientRect();
+    var r = target.getBoundingClientRect();
+    var top = r.top - bodyRect.top - PAD;
+    var left = r.left - bodyRect.left - PAD;
+    var width = r.width + PAD * 2;
+    var height = r.height + PAD * 2;
+    spotlight.style.top = top + "px";
+    spotlight.style.left = left + "px";
+    spotlight.style.width = width + "px";
+    spotlight.style.height = height + "px";
+    // Tap pill: above the highlight, or below it if there is no room
+    var pillTop = top - 14;
+    var below = pillTop < 56;
+    tapPill.classList.toggle("below", below);
+    tapPill.style.left = (left + width / 2) + "px";
+    tapPill.style.top = (below ? top + height + 14 : pillTop) + "px";
+  }
+
+  function render(){
+    if (current >= steps.length){
+      showView("end");
+      viewTag.textContent = "Demo Complete";
+      spotlight.classList.add("hidden");
+      catcher.classList.add("hidden");
+      tapPill.classList.add("hidden");
+      tourCard.classList.add("hidden");
+      return;
+    }
+    var step = steps[current];
+    showView(step.view);
+    viewTag.textContent = step.tag;
+    tourTitle.textContent = step.title;
+    tourText.innerHTML = step.text;
+    stepCount.textContent = "Step " + (current + 1) + " of " + steps.length;
+    for (var i = 0; i < dots.length; i++){
+      dots[i].className = i <= current ? "on" : "";
+    }
+    btnBack.disabled = current === 0;
+    spotlight.classList.remove("hidden");
+    catcher.classList.remove("hidden");
+    tapPill.classList.remove("hidden");
+    tourCard.classList.remove("hidden");
+    // Wait a frame so the new view is laid out before measuring
+    requestAnimationFrame(function(){
+      requestAnimationFrame(placeSpotlight);
+    });
+  }
+
+  function next(){
+    if (current < steps.length) current++;
+    render();
+  }
+  function back(){
+    if (current > 0) current--;
+    render();
+  }
+
+  spotlight.addEventListener("click", next);
+  catcher.addEventListener("click", function(){
+    // Wrong tap: nothing advances, just nudge the highlight
+    spotlight.classList.remove("nudge");
+    void spotlight.offsetWidth;
+    spotlight.classList.add("nudge");
+  });
+  btnBack.addEventListener("click", back);
+  btnSkip.addEventListener("click", function(){
+    current = steps.length;
+    render();
+  });
+  btnAgain.addEventListener("click", function(){
+    current = 0;
+    render();
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(placeSpotlight, 80);
+  });
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(placeSpotlight);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
