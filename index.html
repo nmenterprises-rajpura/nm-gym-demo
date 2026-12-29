@@ -3505,7 +3505,7 @@ city:$('city').value,timing:$('timing').value,consent:$('consent').checked});
 d=await api('/api/auth/register','POST',body);}else d=await api('/api/auth/login','POST',body);
 if(d.role!=='gym_owner'){alert('This is the gym owner app. NM team: use the admin portal link.');return;}
 token=d.token;localStorage.setItem('iv_token',token);load();}catch(e){$('authMsg').textContent=e.message;}};
-$('forgotBtn').onclick=()=>{$('authMsg').textContent='Password reset: email nmenterprisessteel@gmail.com from your gym email, or message NM support. Never share your password or OTP with anyone.';};
+$('forgotBtn').onclick=()=>{$('authMsg').textContent='Password reset: email contact@nmenterprisesindia.com from your gym email, or message NM support. Never share your password or OTP with anyone.';};
 $('logoutBtn').onclick=async()=>{await api('/api/auth/logout','POST');localStorage.removeItem('iv_token');location.reload();};
 function openMemberModal(m){$('mfId').value=m?m.id:'';
 $('memberModalTitle').textContent=m?'Edit member':'Add member';
