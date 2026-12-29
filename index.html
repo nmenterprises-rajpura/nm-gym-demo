@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>IronVault Gym Demo — NM Enterprises (DEMO)</title>
-<meta name="description" content="IronVault gym app ka demo — demo data ke saath poora app try karo. Powered by NM Enterprises.">
+<meta name="description" content="IronVault gym app demo — try the full app with demo data. Powered by NM Enterprises.">
 <meta name="theme-color" content="#f4f6f1">
 <style>
 /* ===== IronVault — NM website look (2026-12-28) =====
@@ -2710,7 +2710,7 @@ var qrcode = function() {
 <div class="greetSub" id="presentLine">Today's work first.</div></div>
 <div id="firstSteps" class="card firstSteps" style="display:none">
 <h3 data-i18n="firstSteps">Start in 3 steps</h3>
-<p class="muted">1. Add your first member &nbsp;·&nbsp; 2. Print the Entry QR &nbsp;·&nbsp; 3. Collect fees with one tap</p></div>
+<p class="muted">1. Add your first member &nbsp;·&nbsp; 2. Mark attendance (manual on Free, Entry QR on Basic) &nbsp;·&nbsp; 3. Collect fees</p></div>
 <button id="dashAddMember" class="bigAction"><span data-i18n="addMember">+ Add member</span><small data-i18n="addMemberSub">Name, phone, fee — done in seconds</small></button>
 <h3 class="sectionHead" data-i18n="feesDue">Fees due</h3>
 <div id="pendingList"></div>
@@ -2733,10 +2733,10 @@ var qrcode = function() {
 <div class="chart" id="weekChart"></div></div>
 <h3 data-i18n="quickActions">Quick actions</h3>
 <div class="quickGrid">
-<button class="quick" data-go="attendance"><span class="ico">▦</span>Entry QR poster<small>Members scan &amp; check in</small></button>
+<button class="quick" data-go="attendance"><span class="ico">▦</span>Attendance<small id="qrQuickSub">Manual present · Entry QR on Basic</small></button>
 <button class="quick" data-go="fees"><span class="ico">₹</span>Fees &amp; expiry<small>Who is expiring soon</small></button>
 <button class="quick" data-go="plans"><span class="ico">◆</span>Plans<small>Free forever, upgrade anytime</small></button>
-<button class="quick" data-go="reports"><span class="ico">◈</span>Reports<small>Gym numbers</small></button>
+<button class="quick" data-go="reports"><span class="ico">◈</span>Reports<small id="reportQuickSub">Gym numbers · Pro plan</small></button>
 </div>
 <h3 data-i18n="presentToday">Present today</h3><div id="presentList"></div>
 <div class="row" style="margin-top:10px"><span class="badge" id="gymCode"></span><span class="badge" id="planBadge"></span>
@@ -2757,10 +2757,11 @@ var qrcode = function() {
 
 <!-- ATTENDANCE / QR -->
 <section class="page" id="page-attendance">
-<div class="eyebrow">Attendance</div><h2 class="pageHead">Entry QR poster</h2>
-<p class="muted">Print this poster at your gym entry. Members scan with their phone camera,
-enter only their ID number, and attendance is marked.</p>
-<div class="card qrWrap">
+<div class="eyebrow">Attendance</div><h2 class="pageHead">Attendance</h2>
+<p class="muted">Mark members present manually on every plan. Entry QR poster (members scan
+and check in themselves) is in the Basic plan.</p>
+<div id="qrLock"></div>
+<div class="card qrWrap" id="qrCard">
 <div class="logo">Iron<span>Vault</span></div>
 <p class="muted" id="posterGym"></p>
 <canvas id="qrCanvas" width="280" height="280" role="img" aria-label="Member check-in QR code"></canvas>
@@ -2770,6 +2771,7 @@ enter only their ID number, and attendance is marked.</p>
 <button class="ghost" id="regenQr">Generate a new QR code</button></div>
 <p class="muted noPrint">Generating a new QR stops the old poster immediately.</p></div>
 <div class="card"><h3>Present today</h3><div id="presentList2"></div></div>
+<div class="card"><h3>Mark present manually</h3><div id="manualList"></div></div>
 </section>
 
 <!-- FEES -->
@@ -2814,8 +2816,11 @@ only then the paid plan activates.</p>
 <!-- REPORTS -->
 <section class="page" id="page-reports">
 <div class="eyebrow">Reports</div><h2 class="pageHead">Gym report</h2>
+<div id="reportLock"></div>
 <div class="statGrid" id="reportStats"></div>
 <div class="card"><h3>Membership status</h3><div id="reportStatus"></div></div>
+<div class="card"><h3>Export members (CSV)</h3><p class="muted">Download your member list as a CSV file. Pro plan feature.</p>
+<button id="exportBtn" style="width:100%">Export members CSV</button><p class="muted" id="exportMsg"></p></div>
 <div class="card"><h3>Plan</h3><div id="reportPlan"></div></div>
 </section>
 
@@ -2823,7 +2828,7 @@ only then the paid plan activates.</p>
 <section class="page" id="page-support">
 <div class="eyebrow">Support</div><h2 class="pageHead">We are here</h2>
 <div class="card"><h3>Naiyer AI</h3>
-<p class="muted">Naiyer AI scans your gym data and prepares today’s work — fees due, reminders, absent members and the month’s account.
+<p class="muted">Naiyer AI scans your gym data and prepares today’s work — fees due and reminders (Basic plan), absent members and reports (Pro plan).
 Naiyer AI works with fixed rules inside the app on your own gym data — it is not a general AI chatbot, and it never sends anything by itself.</p>
 <button onclick="document.getElementById('vaultBtn').click()">Open Naiyer AI</button></div>
 <div class="card"><h3>Message NM Enterprises</h3>
@@ -2893,12 +2898,12 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
 <div id="vaultWork"></div>
 <details class="moreDetails"><summary>Ask Naiyer AI</summary>
 <div class="vaultChips">
-<button class="chip" data-vq="aaj ka kaam">Today’s work</button>
-<button class="chip" data-vq="fees pending kaun hai">Fees due</button>
-<button class="chip" data-vq="reminder banao">Make reminders</button>
-<button class="chip" data-vq="is mahine ka hisaab">Month account</button>
-<button class="chip" data-vq="kaun gayab hai">Absent members</button>
-<button class="chip" data-vq="plan change kaise karu">Plan change</button>
+<button class="chip" data-vq="today's work">Today’s work</button>
+<button class="chip" data-vq="fees due">Fees due</button>
+<button class="chip" data-vq="make reminders">Make reminders</button>
+<button class="chip" data-vq="month account">Month account</button>
+<button class="chip" data-vq="absent members">Absent members</button>
+<button class="chip" data-vq="plan change">Plan change</button>
 </div>
 <div id="vaultLog"></div>
 <div class="row vaultAskRow"><input id="vaultInput" placeholder="Ask Naiyer AI… fees due? who came today?">
@@ -2923,13 +2928,18 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
 
   const dOff = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const dtOff = (n, h, m) => { const d = new Date(Date.now() + n * 864e5); d.setHours(h || 7, m || 0, 0, 0); return d.toISOString(); };
+  const AUTO_WHATSAPP_MONTHLY_LIMIT = 500;
   const PLANS = {
-    free: { name: 'Free', price: 0, ads: true, note: 'Free forever · no card · no time limit · occasional ads' },
-    basic: { name: 'Basic', price: 299, ads: false, note: 'No ads · fees, QR entry, Naiyer AI work list' },
-    pro: { name: 'Pro', price: 599, ads: false, note: 'No ads · everything in Basic + reports' },
-    premium: { name: 'Premium', price: 999, ads: false, note: 'No ads · everything in Pro + priority support' },
-    premium_plus: { name: 'Premium Plus', price: 2999, ads: false, note: 'No ads · own-number setup help' },
+    free: { name: 'Free', price: 0, ads: true, note: 'Free forever · members, manual attendance, fees list · occasional ads' },
+    basic: { name: 'Basic', price: 299, ads: false, note: 'No ads · Entry QR · one-tap WhatsApp reminders · Naiyer AI today’s work' },
+    pro: { name: 'Pro', price: 599, ads: false, auto_whatsapp_limit: AUTO_WHATSAPP_MONTHLY_LIMIT, note: 'Everything in Basic · reports/chart, absent alert, member portal, data export · auto WhatsApp from the NM number (' + AUTO_WHATSAPP_MONTHLY_LIMIT + '/month) — setup by the NM team, coming soon' },
+    premium: { name: 'Premium', price: 999, ads: false, auto_whatsapp_limit: null, note: 'Everything in Pro · auto WhatsApp on your own gym number (fair-use unlimited) — setup by the NM team · priority support' },
   };
+  const PLAN_LEVEL = { free: 0, basic: 1, pro: 2, premium: 3 };
+  const FEATURE_MIN = { qr_entry: 'basic', one_tap_whatsapp: 'basic', naiyer_work: 'basic',
+    reports: 'pro', chart: 'pro', absent_alert: 'pro', member_portal: 'pro', data_export: 'pro' };
+  const hasF = (f) => (PLAN_LEVEL[gym.plan] || 0) >= (PLAN_LEVEL[FEATURE_MIN[f]] || 0);
+  const featuresFor = () => Object.fromEntries(Object.keys(FEATURE_MIN).map((f) => [f, hasF(f)]));
   let nextId = 13, qrSeq = 1, proposal = null;
   const gym = {
     id: 1, gym_code: 'IV-DEMO1', name: 'PowerHouse Fitness', owner_name: 'Demo Owner',
@@ -2972,14 +2982,17 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
     { member_id: 9, name: 'Arjun Malhotra', in_at: dtOff(0, 8, 5), out_at: null, duration_min: null },
   ];
   const stateObj = () => ({
-    ok: true, gym: JSON.parse(JSON.stringify(gym)), plans: PLANS,
+    ok: true, gym: JSON.parse(JSON.stringify(gym)), plans: PLANS, features: featuresFor(),
+    auto_whatsapp_monthly_limit: PLANS[gym.plan].auto_whatsapp_limit ?? null,
     members: JSON.parse(JSON.stringify(members)), member_payments: JSON.parse(JSON.stringify(payments)),
-    present_today: present.slice(), sessions_today: sessions, attendance_7d,
+    present_today: present.slice(),
+    sessions_today: hasF('reports') ? sessions : [],
+    attendance_7d: hasF('reports') ? attendance_7d : {},
   });
   const respond = (status, obj) => new Response(JSON.stringify(obj),
     { status, headers: { 'Content-Type': 'application/json' } });
   const demoPlanNote = (plan) => 'Demo: ' + PLANS[plan].name
-    + ' plan applied instantly so you can try it — yahan koi payment nahi hua. '
+    + ' plan applied instantly so you can try it — no payment happened here. '
     + 'In the real app, a paid plan starts only after a verified online payment '
     + 'or NM admin approval (UPI) — Free keeps working until then.';
 
@@ -2992,11 +3005,27 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
       return respond(200, { ok: true, token: 'demo-token', role: 'gym_owner', gym });
     if (p === '/api/auth/logout') return respond(200, { ok: true });
     if (p === '/api/owner/state') return respond(200, stateObj());
+    if (method === 'POST' && p === '/api/owner/attendance/manual') {
+      const m = members.find((x) => x.id === b.member_id);
+      if (!m) return respond(404, { ok: false, error: 'Member not found' });
+      if (!present.includes(m.id)) present.push(m.id);
+      return respond(200, { ok: true, member_id: m.id, attendance: 'marked', note: m.name + ' marked present.' });
+    }
+    if (p === '/api/owner/report') {
+      if (!hasF('reports')) return respond(403, { ok: false, error: 'This feature is in the Pro plan (₹599/month).' });
+      return respond(200, { ok: true, report: { total_members: members.length, present_today: present.length } });
+    }
+    if (p === '/api/owner/export') {
+      if (!hasF('data_export')) return respond(403, { ok: false, error: 'This feature is in the Pro plan (₹599/month).' });
+      const csv = 'Member ID,Name,Phone,Fee,Expiry\n' + members.map((m) =>
+        [m.member_number, m.name, m.phone, m.fee, m.expiry_date].join(',')).join('\n');
+      return respond(200, { ok: true, filename: 'ironvault-members.csv', csv });
+    }
     if (p === '/api/owner/payment-config')
       return respond(200, { ok: true, demo: true, razorpay_enabled: false, manual_upi: true });
     if (p === '/api/owner/razorpay/order' || p === '/api/owner/razorpay/verify')
       return respond(400, { ok: false,
-        error: 'Demo hai: yahan asli payment nahi hota. Asal app me payment verified hone par plan lagta hai.' });
+        error: 'This is a demo: no real payment happens here. In the real app a plan starts after verified payment.' });
     if (method === 'POST' && p === '/api/owner/members') {
       const m = {
         id: nextId, gym_id: 1, member_number: nextId, name: b.name, phone: b.phone || '',
@@ -3056,12 +3085,12 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
       if (hit && hit !== gym.plan) {
         proposal = hit;
         return respond(200, { ok: true, proposal_id: 'demo-proposal',
-          confirm_label: 'Demo me ' + PLANS[hit].name + ' plan lagao',
-          reply: 'Demo hai: ' + PLANS[hit].name + ' plan (₹' + PLANS[hit].price
-            + '/month) turant laga du taaki aap try kar sako? Yahan payment nahi hoga. '
-            + 'Asal app me verified online payment ya NM admin approval ke baad hi plan lagega.' });
+          confirm_label: 'Apply ' + PLANS[hit].name + ' plan in demo',
+          reply: 'Demo: shall I apply the ' + PLANS[hit].name + ' plan (₹' + PLANS[hit].price
+            + '/month) instantly so you can try it? No payment happens here. '
+            + 'In the real app a plan starts only after verified online payment or NM admin approval.' });
       }
-      return respond(200, { ok: true, reply: 'Demo me Naiyer AI upar aaj ka kaam dikha raha hai. Chips dabakar dekho.' });
+      return respond(200, { ok: true, reply: 'In this demo Naiyer AI shows today’s work above. Try the question chips.' });
     }
     if (method === 'POST' && p === '/api/owner/vault/confirm') {
       if (!proposal) return respond(404, { ok: false, error: 'Proposal not found' });
@@ -3075,27 +3104,28 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
       return respond(200, { ok: true, gym });
     }
     if (method === 'POST' && p === '/api/owner/qr/regenerate') {
+      if (!hasF('qr_entry')) return respond(403, { ok: false, error: 'This feature is in the Basic plan (₹299/month).' });
       qrSeq++; gym.member_portal_url = 'https://demo.example/member/IV-DEMO1/demo-qr-' + qrSeq;
-      return respond(200, { ok: true, gym, note: 'Demo naya QR ban gaya. Asal app me purana poster band ho jata hai.' });
+      return respond(200, { ok: true, gym, note: 'Demo: new QR created. In the real app the old poster stops working.' });
     }
     if (method === 'POST' && p === '/api/owner/support')
       return respond(201, { ok: true, ticket_id: 1,
-        note: 'Demo hai: asal app me ye message NM Enterprises team ko jayega aur jawab app me aayega.' });
+        note: 'Demo: in the real app this message goes to the NM Enterprises team and the reply comes in the app.' });
     if (method === 'POST' && p === '/api/owner/plan-order')
       return respond(201, { ok: true, order_id: 1,
-        note: 'Demo hai: yahan payment nahi hota. Asal app me online payment verified hone par plan lagta hai, ya UPI payment + UTR ke baad NM admin verify karke approve karta hai.' });
+        note: 'Demo: no payment happens here. In the real app a plan starts after verified online payment, or UPI payment + UTR verified and approved by the NM admin.' });
     if (method === 'POST' && p === '/api/owner/gym/pause') {
       gym.status = b.action === 'resume' ? 'active' : 'frozen';
       return respond(200, { ok: true, gym });
     }
     if (method === 'POST' && p === '/api/owner/gym/delete')
-      return respond(200, { ok: true, note: 'Demo reset ho jayega.' });
+      return respond(200, { ok: true, note: 'Demo will reset.' });
     if (method === 'POST' && p === '/api/owner/otp/request')
       return respond(201, { ok: true, automatic: false,
-        note: 'Demo hai: OTP nahi aayega. Asal app me email par OTP aata hai.' });
+        note: 'Demo: no OTP will come. In the real app the OTP comes on email.' });
     if (method === 'POST' && p === '/api/owner/otp/verify')
-      return respond(400, { ok: false, error: 'Demo hai: asal app me email par aaya OTP yahan dalta hai.' });
-    return respond(404, { ok: false, error: 'Demo: ye feature demo data me nahi hai.' });
+      return respond(400, { ok: false, error: 'Demo: in the real app you enter the OTP received on email here.' });
+    return respond(404, { ok: false, error: 'Demo: this feature is not in the demo data.' });
   };
 
   // ===== Demo banner, tour, safety intercepts =====
@@ -3135,7 +3165,7 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
   const tour = document.createElement('div');
   tour.id = 'demoTour';
   tour.innerHTML = '<div class="tStep" id="tStep"></div><h3 id="tTitle"></h3><p id="tText"></p>'
-    + '<div class="tRow"><button class="ghost" id="tBack" type="button">← Peeche</button>'
+    + '<div class="tRow"><button class="ghost" id="tBack" type="button">← Back</button>'
     + '<button class="ghost" id="tClose" type="button">Close</button><span class="sp"></span>'
     + '<button id="tNext" type="button">Next →</button></div>';
   document.body.appendChild(tour);
@@ -3160,7 +3190,7 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
       window.demoToast('Demo: in the real app WhatsApp opens here with the reminder ready. You tap send — nothing is sent automatically.');
     } else if ((a.getAttribute('href') || '') === '/terms') {
       e.preventDefault();
-      window.demoToast('Demo hai: asal app me yahan Terms of Use aur Privacy Policy khulti hai.');
+      window.demoToast('Demo: in the real app, Terms of Use and Privacy Policy open here.');
     }
   }, true);
 
@@ -3186,13 +3216,13 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
   const steps = [
     { title: '1. Dashboard — today first', text: 'Add member is the biggest button. Fees due and Naiyer AI today’s work are right below — no hunting. Sample data is filled in.',
       enter: () => { window.go('dashboard'); glow('#dashAddMember'); } },
-    { title: '2. Fees due + WhatsApp', text: 'Every due member has two clear buttons: “Fees received” extends membership by 1 month and records payment; WhatsApp opens a ready reminder. Demo WhatsApp will not really open.',
+    { title: '2. Fees due + WhatsApp', text: 'Fees due list is free. “Fees received” extends membership by 1 month and records payment. One-tap WhatsApp reminders are in the Basic plan — in this demo you can apply Basic instantly from Plans to try them.',
       enter: () => { window.go('dashboard'); glow('#pendingList'); } },
-    { title: '3. Naiyer AI — today’s work', text: 'Naiyer AI prepares fees due, absent members and today’s account from gym data. Nothing is sent until you tap. Tap outside Naiyer AI to close it.',
+    { title: '3. Naiyer AI — today’s work', text: 'Naiyer AI today’s work is in the Basic plan (absent alert and reports in Pro). In this demo, apply a plan instantly from Plans to unlock it. Nothing is ever sent until you tap.',
       enter: () => { window.go('dashboard'); window.openVault(); glow('#vaultBox'); } },
-    { title: '4. Member + Entry QR', text: 'Add member needs only name, phone and fee. The Entry QR poster marks attendance when a member scans and enters only their ID number.',
+    { title: '4. Member + Entry QR', text: 'Add member needs only name, phone and fee. Manual attendance is free; the Entry QR poster (Basic plan) marks attendance when a member scans and enters only their ID number.',
       enter: () => { window.closeVault(); window.go('members'); glow('#openAddMember'); } },
-    { title: '5. Free forever vs paid', text: 'Free is ₹0 forever, no card and no time limit. In this demo paid plans apply instantly to try and no payment happens; in the real app a paid plan starts after verified online payment or NM admin approval, and Free keeps working until then. IronVault is one app for every gym — a custom Naiyer AI system in only your gym name is separate and quote-based. Start Free in the real app, or ask for a quote.',
+    { title: '5. Free forever vs paid', text: 'Free is ₹0 forever: members, manual attendance, fees list. Basic ₹299 adds Entry QR, one-tap WhatsApp and Naiyer AI work. Pro ₹599 adds reports, absent alert, member portal, export and auto WhatsApp from the NM number (500/month, setup by NM team, coming soon). Premium ₹999 adds auto WhatsApp on your own number. In this demo paid plans apply instantly to try, no payment happens; in the real app a paid plan starts after verified online payment or NM admin approval, and Free keeps working until then.',
       enter: () => { window.go('plans'); glow('#plans'); } },
   ];
   let step = -1;
@@ -3204,7 +3234,7 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
     $id('tTitle').textContent = s.title;
     $id('tText').textContent = s.text;
     $id('tBack').style.visibility = step === 0 ? 'hidden' : 'visible';
-    $id('tNext').textContent = step === 0 && !loggedIn() ? 'Login karke aage →'
+    $id('tNext').textContent = step === 0 && !loggedIn() ? 'Login & continue →'
       : step === steps.length - 1 ? 'Finish ✓' : 'Next →';
     tour.classList.add('show');
     if (s.enter) setTimeout(s.enter, 60);
@@ -3245,12 +3275,26 @@ const fmtDate=d=>{if(!d)return'';const x=new Date(String(d).slice(0,10)+'T00:00:
 function countUp(el,val,fmt){if(!el)return;const start=performance.now(),from=0;
 const step=n=>{const k=Math.min(1,(n-start)/650),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(val-from)*e);if(k<1)requestAnimationFrame(step);};
 requestAnimationFrame(step);}
+const PLAN_LEVEL={free:0,basic:1,pro:2,premium:3,premium_plus:4};
+const FEATURE_MIN={qr_entry:'basic',one_tap_whatsapp:'basic',naiyer_work:'basic',
+reports:'pro',chart:'pro',absent_alert:'pro',member_portal:'pro',data_export:'pro'};
+function hasF(f){if(!state)return false;
+if(state.features&&f in state.features)return !!state.features[f];
+return (PLAN_LEVEL[state.gym.plan]||0)>=(PLAN_LEVEL[FEATURE_MIN[f]]||0);}
+function lockHtml(f,label){const need=FEATURE_MIN[f];
+const p=state&&state.plans[need];
+return '<div class="card" style="text-align:center;padding:22px 16px">'
++'<div style="font-size:30px">🔒</div><h3 style="margin:8px 0 4px">'+esc(label)+' — '
++esc(p?p.name:need)+' plan</h3><p class="muted">This feature is in the '
++esc(p?p.name+' plan (₹'+p.price+'/month)':need+' plan')
++'. Your data is safe and Free keeps working.</p>'
++'<button onclick="go(\'plans\')" style="width:100%">See plans &amp; upgrade</button></div>';}
 const PAGES=[['dashboard','Dashboard','Your gym at a glance','◆'],['members','Members','Admissions & list','👥'],
 ['attendance','Attendance','Entry QR poster','▦'],['fees','Fees','Expiry & payments','₹'],
 ['plans','Plans','Price & upgrade','♛'],['reports','Reports','Gym numbers','◈'],
 ['support','Support','Naiyer AI & NM team','✦'],['settings','Settings','Themes & gym','⚙']];
 $('nav').innerHTML=PAGES.map(p=>`<button class="navItem" data-page="${p[0]}"><span class="ico">${p[3]}</span><span>${p[1]}<small>${p[2]}</small></span></button>`).join('');
-function drawQr(){const url=state&&state.gym&&state.gym.member_portal_url;const c=$('qrCanvas');if(!url||!c)return;
+function drawQr(){if(state&&!hasF('qr_entry'))return;const url=state&&state.gym&&state.gym.member_portal_url;const c=$('qrCanvas');if(!url||!c)return;
 const link=$('qrUrl');link.textContent=url;link.href=url;
 try{if(typeof qrcode!=='function')throw new Error('QR library missing');
 const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),size=280,quiet=4,cell=size/(n+quiet*2);
@@ -3318,7 +3362,7 @@ return `<div class="memberCard"><div class="avatar">${esc((m.name||'?').trim().c
 <span class="muted">· till ${esc(fmtDate(m.expiry_date))}${m.fee?' · ₹'+esc(m.fee):''}${present?' · Present today':''}</span>
 ${detail?`<br><span class="muted">${esc(detail)}</span>`:''}
 ${inout?`<br><span class="muted" style="color:var(--teal);font-weight:700">${esc(inout)}</span>`:''}</div>
-${actions?`<div class="row memberActions"><button class="feesBtn" onclick="renewMember(${m.id})">✓ Fees received</button>
+${actions?`<div class="row memberActions">${present?'':'<button class="ghost smallBtn" onclick="markPresent('+m.id+')">Mark present</button>'}<button class="feesBtn" onclick="renewMember(${m.id})">✓ Fees received</button>
 <button class="ghost smallBtn" onclick="editMember(${m.id})">Edit</button>
 <button class="ghost smallBtn" onclick="freezeMember(${m.id})">Freeze</button>
 <button class="ghost smallBtn" onclick="delMember(${m.id})">Delete</button></div>`:''}</div>`;}
@@ -3331,7 +3375,7 @@ applyTheme(g.theme);
 $('gymTitle').textContent=g.name;$('drawerGym').textContent=g.name;$('posterGym').textContent=g.name+(g.timing?' · '+g.timing:'');
 $('gymCode').textContent='Gym ID '+g.gym_code;$('drawerCode').textContent='Gym ID '+g.gym_code;
 $('planBadge').textContent=state.plans[g.plan].name+' plan';$('drawerPlan').textContent=state.plans[g.plan].name+' plan';
-$('lockNote').textContent=g.plan_locked_until?'Paid plan approved · until '+fmtDate(g.plan_locked_until):(g.plan==='free'?'Free forever · paid plan starts after NM approval':'');
+$('lockNote').textContent=g.plan_locked_until?'Paid plan active · until '+fmtDate(g.plan_locked_until):(g.plan==='free'?'Free forever · paid plan starts after NM approval':'');
 $('presentLine').textContent=state.present_today.length+' member'+(state.present_today.length===1?'':'s')+' present today · '+state.members.length+' total';
 $('firstSteps').style.display=state.members.length?'none':'block';
 $('dashAddMember').querySelector('span').textContent=state.members.length?t('addMember'):'+ Add your first member';
@@ -3362,8 +3406,10 @@ const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);
 const key=d.toISOString().slice(0,10);
 return{label:'SMTWTFS'[d.getDay()],fee:dayFee[key]||0,today:i===6};});
 const maxFee=Math.max(...days.map(d=>d.fee),1);
-$('chartTotal').textContent=inr(days.reduce((s,d)=>s+d.fee,0));
-$('weekChart').innerHTML=days.map(d=>`<div class="barCol">
+$('chartTotal').textContent=hasF('chart')?inr(days.reduce((s,d)=>s+d.fee,0)):'🔒 Pro plan';
+$('weekChart').innerHTML=!hasF('chart')
+?'<p class="muted" style="padding:10px 4px">🔒 Last-7-days chart is in the Pro plan. <a href="#" onclick="go(\'plans\');return false">See plans</a></p>'
+:days.map(d=>`<div class="barCol">
 <div class="bar${d.today?' barToday':''}" style="height:${Math.max(14,Math.round(d.fee/maxFee*92))}px"
 title="${inr(d.fee)}"></div><span>${d.label}</span></div>`).join('');
 const pending=[...expired,...expiring].sort((a,b)=>a.expiry_date<b.expiry_date?-1:1).slice(0,5);
@@ -3373,14 +3419,15 @@ const when=daysLeft<0?Math.abs(daysLeft)+' day'+(daysLeft===-1?'':'s')+' overdue
 :daysLeft===0?'Expires today':'Expires in '+daysLeft+' day'+(daysLeft===1?'':'s');
 const digits=String(m.phone||'').replace(/\D/g,'');
 const wa=digits.length>=10?'https://wa.me/'+(digits.length===10?'91'+digits:digits)
-+'?text='+encodeURIComponent('Namaste '+m.name+', your gym membership '
++'?text='+encodeURIComponent('Hello '+m.name+', your gym membership '
 +(daysLeft<0?'expired on ':'expires on ')+m.expiry_date
 +'. Please renew your fees at '+g.name+'. Thank you!'):'';
 const initials=esc(m.name.trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join('')||'?');
 return `<div class="pendingCard"><div class="avatar">${initials}</div>
 <div class="grow"><b>${esc(m.name)}</b><br><span class="muted">${m.fee?inr(m.fee)+' pending · ':''}${when}</span></div>
 <button class="feesBtn" onclick="renewMember(${m.id})">✓ Fees received</button>
-${wa?`<a class="waBtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`
+${!hasF('one_tap_whatsapp')?'<button class="ghost smallBtn" onclick="go(\'plans\')">🔒 WhatsApp · Basic</button>'
+:wa?`<a class="waBtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`
 :'<span class="muted">No phone</span>'}</div>`;}).join('')
 ||'<div class="card"><p class="muted" style="margin:0">No fees due. Every member is up to date ✓</p></div>';
 const widgets=(g.widgets&&g.widgets.length?g.widgets:['members','present','fees_pending']).slice(0,3);
@@ -3391,8 +3438,17 @@ $('widgets').innerHTML=widgets.map(w=>vals[w]?`<div class="stat"><span class="st
 $('widgetEdit').innerHTML=widgets.map((w,i)=>`<div class="row" style="margin:8px 0"><span style="flex:1">${vals[w]?vals[w][0]:w}</span><button class="ghost" onclick="moveWidget(${i})">↑</button></div>`).join('');
 window._widgets=widgets;
 const present=state.members.filter(m=>state.present_today.includes(m.id));
-const presentHtml=present.map(m=>memberCard(m,false)).join('')||'<p class="muted">No check-ins yet today. Members scan the Entry QR poster.</p>';
+const presentHtml=present.map(m=>memberCard(m,false)).join('')||'<p class="muted">Nobody marked present yet today. Use Mark present below'+(hasF('qr_entry')?' or members scan the Entry QR poster.':'.')+'</p>';
 $('presentList').innerHTML=presentHtml;$('presentList2').innerHTML=presentHtml;
+$('manualList').innerHTML=state.members.filter(m=>!state.present_today.includes(m.id))
+.map(m=>`<div class="memberCard"><div class="grow"><b>${esc(m.name)}</b> <span class="muted">ID ${String(m.member_number).padStart(2,'0')}</span></div>
+<button class="ghost smallBtn" onclick="markPresent(${m.id})">Mark present</button></div>`).join('')
+||'<p class="muted">Everyone is marked present today ✓</p>';
+$('qrLock').innerHTML=hasF('qr_entry')?'':lockHtml('qr_entry','Entry QR poster');
+$('qrCard').style.display=hasF('qr_entry')?'':'none';
+$('qrQuickSub').textContent=hasF('qr_entry')?'Members scan & check in':'Manual present · 🔒 Entry QR on Basic';
+$('reportQuickSub').textContent=hasF('reports')?'Gym numbers':'🔒 Pro plan';
+$('reportLock').innerHTML=hasF('reports')?'':lockHtml('reports','Reports, chart, absent alert & export');
 renderMembers();
 $('feeStats').innerHTML=`<div class="stat"><b>${inr((state.member_payments||[]).length?(state.member_payments||[]).reduce((s,x)=>s+(Number(x.amount)||0),0):feeTotal)}</b><span>Fees received total</span></div>
 <div class="stat"><b>${active.length}</b><span>Active members</span></div>
@@ -3401,21 +3457,21 @@ $('feeStats').innerHTML=`<div class="stat"><b>${inr((state.member_payments||[]).
 $('expiringList').innerHTML=expiring.map(m=>memberCard(m,true)).join('')||'<p class="muted">Nobody expiring in the next 5 days.</p>';
 $('expiredList').innerHTML=expired.map(m=>memberCard(m,true)).join('')||'<p class="muted">No expired members.</p>';
 $('feeRows').innerHTML=state.members.map(m=>memberCard(m,true)).join('')||'<p class="muted">No members yet.</p>';
-$('reportStats').innerHTML=$('feeStats').innerHTML+
+$('reportStats').innerHTML=!hasF('reports')?'':$('feeStats').innerHTML+
 `<div class="stat"><b>${state.present_today.length}</b><span>Present today</span></div>
 <div class="stat"><b>${state.members.length}</b><span>Total members</span></div>`;
-$('reportStatus').innerHTML=`<p><span class="status-green" style="font-weight:800">Active ${active.length}</span> ·
+$('reportStatus').innerHTML=!hasF('reports')?'<p class="muted">🔒 Membership report is in the Pro plan.</p>':`<p><span class="status-green" style="font-weight:800">Active ${active.length}</span> ·
 <span class="status-amber" style="font-weight:800">Expiring soon ${expiring.length}</span> ·
 <span class="status-rose" style="font-weight:800">Expired ${expired.length}</span></p>
 <p class="muted">Present today: ${state.present_today.length} of ${state.members.length} members.</p>`;
 $('reportPlan').innerHTML=`<p><b>${esc(state.plans[g.plan].name)} plan</b> · ₹${state.plans[g.plan].price}/month</p>
 <p class="muted">${esc($('lockNote').textContent||'Plan can be changed from the Plans page.')}</p>`;
-$('plans').innerHTML=Object.entries(state.plans).map(([k,p])=>`<div class="planCard${g.plan===k?' current':''}">
+$('plans').innerHTML=Object.entries(state.plans).filter(([k,p])=>!p.hidden||g.plan===k).map(([k,p])=>`<div class="planCard${g.plan===k?' current':''}">
 <div style="flex:1;min-width:180px"><b style="font-size:18px">${p.name}</b>${g.plan===k?' <span class="badge">Current</span>':''}
 <div class="muted">${esc(p.note)}${p.ads?' · Occasional ads':' · No ads'}</div></div>
 <div class="price">₹${p.price}<span class="muted" style="font-size:13px">/month</span></div>
 <button class="${g.plan===k?'ghost':''}" onclick="setPlan('${k}')">${g.plan===k?'Current':(k==='free'?'Use Free':'Request plan')}</button></div>`).join('');
-$('payPlan').innerHTML=Object.entries(state.plans).filter(([k])=>k!=='free')
+$('payPlan').innerHTML=Object.entries(state.plans).filter(([k,p])=>k!=='free'&&!p.hidden)
 .map(([k,p])=>`<option value="${k}">${p.name} ₹${p.price}</option>`).join('');
 $('homeVaultWork').innerHTML=vaultWorkHtml();
 document.querySelectorAll('#homeVaultWork [data-vgo]').forEach(b=>b.onclick=()=>go(b.dataset.vgo));
@@ -3426,6 +3482,13 @@ window.moveWidget=i=>{if(i===0)return;const w=window._widgets;[w[i-1],w[i]]=[w[i
 api('/api/owner/settings','POST',{widgets:w}).then(load);};
 window.setPlan=async k=>{try{const d=await api('/api/owner/plan','POST',{plan:k});
 if(d.note)alert(d.note);load();}catch(e){alert(e.message);}};
+window.markPresent=async id=>{try{const d=await api('/api/owner/attendance/manual','POST',{member_id:id});
+await load();}catch(e){alert(e.message);}};
+$('exportBtn').onclick=async()=>{if(!hasF('data_export')){$('exportMsg').textContent='🔒 Data export is in the Pro plan.';go('plans');return;}
+try{const d=await api('/api/owner/export');const blob=new Blob([d.csv],{type:'text/csv'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.filename||'members.csv';
+a.click();URL.revokeObjectURL(a.href);$('exportMsg').textContent='CSV downloaded ✓';}
+catch(e){$('exportMsg').textContent=e.message;}};
 window.renewMember=async id=>{const m=state.members.find(x=>x.id===id);
 if(!confirm('Fees received from '+(m?m.name:'member')+'? Membership will extend by 1 month.'))return;
 try{const d=await api('/api/owner/members/'+id+'/renew','POST',{months:1});alert(d.note);load();}catch(e){alert(e.message);}};
@@ -3472,31 +3535,31 @@ await load();$('memberModalMsg').textContent='✓ Member saved.';
 $('addAnotherMember').style.display=id?'none':'block';
 if(id)setTimeout(()=>$('memberModal').classList.remove('show'),600);
 }catch(e){$('memberModalMsg').textContent=e.message;}};
-$('regenQr').onclick=async()=>{if(confirm('Old poster will stop working. Generate new QR?')){await api('/api/owner/qr/regenerate','POST');load();}};
+$('regenQr').onclick=async()=>{if(!hasF('qr_entry')){alert('Entry QR is in the Basic plan.');go('plans');return;}if(confirm('Old poster will stop working. Generate new QR?')){try{await api('/api/owner/qr/regenerate','POST');load();}catch(e){alert(e.message);}}};
 $('payBtn').onclick=async()=>{try{const d=await api('/api/owner/plan-order','POST',{plan:$('payPlan').value,utr:$('utr').value});$('payMsg').textContent=d.note;}catch(e){$('payMsg').textContent=e.message;}};
 window.checkPayConfig=()=>api('/api/owner/payment-config').then(c=>{if(c.demo){$('payOnlineBtn').style.display='none';
-$('onlinePayNote').textContent='Demo hai: yahan asli payment nahi hota. Asal app me online payment verified hone par, ya UPI payment par NM admin approval ke baad, paid plan lagta hai.';}
+$('onlinePayNote').textContent='This is a demo: no real payment happens here. In the real app, a paid plan starts after verified online payment or NM admin approval.';}
 else if(c.razorpay_enabled){$('payOnlineBtn').style.display='';
-$('onlinePayNote').textContent='Pay securely by UPI/card/netbanking (Razorpay). Plan starts only after our server verifies the payment. Fail ya cancel par aapka current plan chalta rahega.';}
+$('onlinePayNote').textContent='Pay securely by UPI/card/netbanking (Razorpay). Plan starts only after our server verifies the payment. If payment fails or you cancel, your current plan keeps running.';}
 else $('onlinePayNote').textContent='Online payment is being connected. Use UPI UTR payment below for now.';}).catch(()=>{});
 $('payOnlineBtn').onclick=async()=>{const btn=$('payOnlineBtn');btn.disabled=true;
 try{const d=await api('/api/owner/razorpay/order','POST',{plan:$('payPlan').value});
-if(typeof Razorpay==='undefined'){$('payMsg').textContent='Payment window load nahi hua. Internet check karo, ya neeche UPI UTR se pay karo.';btn.disabled=false;return;}
+if(typeof Razorpay==='undefined'){$('payMsg').textContent='Payment window did not load. Check your internet, or pay by UPI UTR below.';btn.disabled=false;return;}
 let settled=false;
 const rzp=new Razorpay({key:d.key_id,amount:d.amount,currency:d.currency,order_id:d.razorpay_order_id,
 name:'IronVault',description:(state&&state.plans[d.plan]?state.plans[d.plan].name+' plan':'Plan')+' · Powered by NM Enterprises',
 prefill:{email:d.email},theme:{color:'#0e7c72'},
-handler:async resp=>{settled=true;$('payMsg').textContent='Payment mila. Server par verify ho raha hai…';
+handler:async resp=>{settled=true;$('payMsg').textContent='Payment received. Verifying on the server…';
 try{const v=await api('/api/owner/razorpay/verify','POST',{razorpay_order_id:resp.razorpay_order_id,
 razorpay_payment_id:resp.razorpay_payment_id,razorpay_signature:resp.razorpay_signature});
-$('payMsg').textContent=v.note||'Plan active ho gaya.';await load();}
-catch(e){$('payMsg').textContent='Payment ho gaya hai to plan kuch der me webhook se bhi active ho jayega. '
-+'Nahi ho to Support me ye Payment ID bhejo: '+resp.razorpay_payment_id;}
+$('payMsg').textContent=v.note||'Plan is now active.';await load();}
+catch(e){$('payMsg').textContent='If payment went through, the plan will also activate shortly via webhook. '
++'If not, send this Payment ID in Support: '+resp.razorpay_payment_id;}
 btn.disabled=false;},
-modal:{ondismiss:()=>{if(!settled)$('payMsg').textContent='Payment cancel hua. Aapka current plan chalta rahega — kuch kata nahi hai to tension nahi.';
+modal:{ondismiss:()=>{if(!settled)$('payMsg').textContent='Payment cancelled. Your current plan keeps running — nothing was charged.';
 btn.disabled=false;}}});
 rzp.on('payment.failed',resp=>{settled=true;btn.disabled=false;
-$('payMsg').textContent='Payment fail ho gaya. Aapka current plan chalta rahega. Dobara try karo ya UPI UTR se pay karo.';});
+$('payMsg').textContent='Payment failed. Your current plan keeps running. Try again or pay by UPI UTR.';});
 rzp.open();}catch(e){$('payMsg').textContent=e.message;btn.disabled=false;}};
 $('otpBtn').onclick=async()=>{try{const d=await api('/api/owner/otp/request','POST',{});$('otpMsg').textContent=d.note;}catch(e){$('otpMsg').textContent=e.message;}};
 $('otpVerifyBtn').onclick=async()=>{try{const d=await api('/api/owner/otp/verify','POST',{code:$('otpCode').value});$('otpMsg').textContent=d.note;}catch(e){$('otpMsg').textContent=e.message;}};
@@ -3535,82 +3598,99 @@ function waLink(m,text){const d=String(m.phone||'').replace(/\D/g,'');
 return d.length>=10?'https://wa.me/'+(d.length===10?'91'+d:d)+'?text='+encodeURIComponent(text):'';}
 function daysText(m){const d=Math.round((new Date(m.expiry_date)-new Date(today()))/864e5);
 return d<0?Math.abs(d)+' days overdue':d===0?'expires today':'expires in '+d+' days';}
-function vaultWorkHtml(){const v=vaultData();if(!v)return '<p class="muted">Login karo, phir Naiyer AI aaj ka kaam taiyaar karega.</p>';
+function vaultWorkHtml(){const v=vaultData();if(!v)return '<p class="muted">Login first, then Naiyer AI will prepare today’s work.</p>';
+if(!hasF('naiyer_work'))return lockHtml('naiyer_work','Naiyer AI — today’s work')
++'<p class="muted">Your fees-due list above stays free on every plan.</p>';
 const g=state.gym;let h='';
 if(v.pending.length){h+='<div class="vaultSec"><b>Fees due — '+v.pending.length+' member · '+inrV(v.pendingAmt)+'</b>';
-h+=v.pending.slice(0,5).map(m=>{const wa=waLink(m,'Namaste '+m.name+', your gym membership '
+h+=v.pending.slice(0,5).map(m=>{const wa=waLink(m,'Hello '+m.name+', your gym membership '
 +(m.expiry_date<today()?'expired on ':'expires on ')+m.expiry_date+'. Please renew your fees at '+g.name+'. Thank you!');
 return '<div class="vaultRow"><span>'+esc(m.name)+' · '+(m.fee?inrV(m.fee)+' · ':'')+daysText(m)+'</span>'
 +(wa?'<a class="waBtn" href="'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'<span class="muted">No phone</span>')+'</div>';}).join('');
-if(v.pending.length>5)h+='<div class="muted">+ '+(v.pending.length-5)+' aur Fees page par</div>';
+if(v.pending.length>5)h+='<div class="muted">+ '+(v.pending.length-5)+' more on the Fees page</div>';
 h+='</div>';}
-if(v.absent.length){h+='<div class="vaultSec"><b>Absent 7+ days — '+v.absent.length+' member</b>';
-h+=v.absent.slice(0,5).map(m=>{const wa=waLink(m,'Namaste '+m.name+', humne aapko '+g.name+' me miss kiya. Kal workout par aaiye!');
+if(hasF('absent_alert')&&v.absent.length){h+='<div class="vaultSec"><b>Absent 7+ days — '+v.absent.length+' member</b>';
+h+=v.absent.slice(0,5).map(m=>{const wa=waLink(m,'Hello '+m.name+', we missed you at '+g.name+'. Please come for your workout tomorrow!');
 return '<div class="vaultRow"><span>'+esc(m.name)+'</span>'
 +(wa?'<a class="waBtn" href="'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'<span class="muted">No phone</span>')+'</div>';}).join('')+'</div>';}
 h+='<div class="vaultSec"><b>Today’s account</b><div class="muted">Present today: '+v.present.length+' / '+v.ms.length
 +' member · Active: '+v.active.length+' · Expired: '+v.expired.length
-+'<br>Fees received this month: '+inrV(v.monthFees)+'</div>'
-+'<div class="row" style="margin-top:8px"><button class="ghost" data-vgo="fees">Fees kholo</button>'
-+'<button class="ghost" data-vgo="reports">Report dekho</button>'
-+'<button class="ghost" data-vgo="members">Member add karo</button></div></div>';
++(hasF('reports')?'<br>Fees received this month: '+inrV(v.monthFees):'<br>🔒 Monthly report is in the Pro plan')+'</div>'
++'<div class="row" style="margin-top:8px"><button class="ghost" data-vgo="fees">Open Fees</button>'
++'<button class="ghost" data-vgo="reports">View Report</button>'
++'<button class="ghost" data-vgo="members">Add Member</button></div></div>';
 if(!v.pending.length&&!v.absent.length)
-h='<div class="vaultSec"><b>Sab theek hai ✓</b><div class="muted">Fees pending koi nahi, gayab member koi nahi.</div></div>'+h;
+h='<div class="vaultSec"><b>All good ✓</b><div class="muted">No fees pending, no absent members.</div></div>'+h;
 return h;}
 function vaultSay(text,me){const log=$('vaultLog');
 const d=document.createElement('div');d.className='vaultMsg'+(me?' me':'');
 d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
 function vaultAnswer(qRaw){const q=String(qRaw||'').toLowerCase();const v=vaultData();
-if(!v)return 'Login karo, phir main aapke gym ka asal data dekh kar jawab dunga.';
+if(!v)return 'Login first, then I will answer from your gym’s real data.';
 const g=state.gym;
-const planHit=Object.keys(state.plans).find(k=>k!=='free'&&(q.includes(k.replace('_',' '))||q.includes(k)));
+const planHit=Object.keys(state.plans).find(k=>k!=='free'&&!(state.plans[k]||{}).hidden&&(q.includes(k.replace('_',' '))||q.includes(k)));
 if(/plan/.test(q)&&/(change|upgrade|lagao|karo|chahiye|lena)/.test(q)&&planHit&&planHit!==g.plan)
-return null; // server proposal (app: admin request, demo: turant)
+return null; // server proposal (app: admin request, demo: instant)
+const lockMsg=f=>'🔒 This is in the '+state.plans[FEATURE_MIN[f]].name+' plan (₹'
++state.plans[FEATURE_MIN[f]].price+'/month). Open Plans to upgrade — Free keeps working, your data is safe.';
+if(/report|hisaab|hisab|collection|mahina|month|kamai|total|gayab|absent|nahi aaya|miss/.test(q)&&!hasF('reports'))
+return lockMsg('reports');
+if(!hasF('naiyer_work')&&/aaj ka kaam|today|scan|reminder|fees|pending|due|baki|expire/.test(q))
+return lockMsg('naiyer_work')+' Your fees-due list on the Dashboard and Fees page stays free.';
 if(/aaj ka kaam|today|scan|kaam bata|kya karu/.test(q))
-return 'Aaj ka kaam taiyaar hai upar 👆 Fees pending '+v.pending.length+' member ('+inrV(v.pendingAmt)+'), '
-+'7 din se gayab '+v.absent.length+', present aaj '+v.present.length+'. WhatsApp button dabao, reminder khul jayega — bhejna aapko hai.';
+return 'Today’s work is ready above 👆 Fees pending: '+v.pending.length+' member ('+inrV(v.pendingAmt)+'), '
++(hasF('absent_alert')?'absent 7+ days: '+v.absent.length+', ':'')
++'present today: '+v.present.length+'. Tap WhatsApp next to a name — the reminder opens ready, you tap send.';
 if(/reminder/.test(q))
-return v.pending.length?('Reminder taiyaar hai: '+v.pending.map(m=>m.name).join(', ')
-+'. Upar har naam ke saamne WhatsApp button hai — ek tap par message khulega, aap bhejoge. Automatic WhatsApp abhi nahi hai, isliye bina aapke tap ke kuch nahi jata.')
-:'Fees pending koi nahi hai, reminder ki zaroorat nahi. Sab up to date hai ✓';
+return v.pending.length?('Reminders are ready for: '+v.pending.map(m=>m.name).join(', ')
++'. Tap the WhatsApp button next to each name above — the message opens ready and you send it. '
++'Automatic WhatsApp is not live yet (Pro/Premium setup by NM team, coming soon), so nothing goes without your tap.')
+:'No fees are pending, so no reminder is needed. Everything is up to date ✓';
 if(/fees|pending|due|baki|expire|expiry/.test(q))
-return v.pending.length?('Fees pending '+v.pending.length+' member, kul '+inrV(v.pendingAmt)+':\n'
+return v.pending.length?('Fees pending: '+v.pending.length+' member, total '+inrV(v.pendingAmt)+':\n'
 +v.pending.map(m=>'• '+m.name+' — '+(m.fee?inrV(m.fee)+', ':'')+daysText(m)+' ('+m.expiry_date+')').join('\n')
-+'\nReminder ke liye upar WhatsApp button dabao.')
-:'Fees pending koi nahi. '+v.active.length+' active member, sab ki fees up to date hai ✓';
++'\nTap the WhatsApp button above to send a reminder.')
+:'No fees pending. '+v.active.length+' active members, everyone is up to date ✓';
 if(/present|attendance|kitne aaye|aaj aaye/.test(q))
-return v.present.length?('Aaj '+v.present.length+' member aaye hain: '+v.present.map(m=>m.name).join(', ')+'.')
-:'Aaj abhi koi check-in nahi hua. Member Entry QR scan karke ID number dalega to yahan dikhega.';
+return v.present.length?('Present today: '+v.present.length+' member — '+v.present.map(m=>m.name).join(', ')+'.')
+:'Nobody is marked present yet today. Mark present manually from Members/Attendance'
++(hasF('qr_entry')?', or members scan the Entry QR poster.':'.');
 if(/gayab|absent|nahi aaya|nahi aaye|miss/.test(q))
-return v.absent.length?('7 din se nahi aaye '+v.absent.length+' member: '+v.absent.map(m=>m.name).join(', ')
-+'. Upar WhatsApp button se "miss kiya" wala message bhej sakte ho.')
-:'7 din se gayab koi active member nahi hai ✓';
+return v.absent.length?('Absent for 7+ days: '+v.absent.length+' member — '+v.absent.map(m=>m.name).join(', ')
++'. Use the WhatsApp button above to send a “we missed you” message.')
+:'No active member has been absent for 7+ days ✓';
 if(/report|hisaab|hisab|collection|mahina|month|kamai|total/.test(q))
-return 'Mahine ka hisaab:\n• Kul member: '+v.ms.length+' (active '+v.active.length+', expired '+v.expired.length+')'
-+'\n• Present aaj: '+v.present.length+'\n• Is mahine naye member fees: '+inrV(v.monthFees)
-+'\n• Fees pending: '+v.pending.length+' member, '+inrV(v.pendingAmt)
-+'\nRenewal ki fees Fees page par track hoti hai.';
+return 'Month account:\n• Total members: '+v.ms.length+' (active '+v.active.length+', expired '+v.expired.length+')'
++'\n• Present today: '+v.present.length+'\n• Fees received this month: '+inrV(v.monthFees)
++'\n• Fees pending: '+v.pending.length+' member, '+inrV(v.pendingAmt);
 if(/member add|add member|naya member|admission/.test(q))
-return 'Member add karna: neeche Members dabao → "+ Add member" → naam, phone, goal, weight, fee bharo → Save. Member ko ID number mil jayega, usi se QR check-in hoga.';
+return 'To add a member: tap Members below → “+ Add member” → name, phone and fee → Save. The member gets an ID number.';
 if(/delete|remove|hatao|edit|badlo/.test(q))
-return 'Member badalna ya hatana: Members page par member ke saamne Edit / Freeze / Delete button hai. Galti se add hua ho to Delete dabao, confirm karo — data hat jayega.';
+return 'To edit or remove a member: on the Members page, use Edit / Freeze / Delete next to the member. Delete asks for confirmation first.';
 if(/qr|poster|scan|check.?in|entry/.test(q))
-return 'Entry QR: neeche QR dabao, poster print karke gym entry par lagao. Member phone camera se scan karke sirf apna ID number dalega, attendance lag jayegi. Naya QR banane se purana poster band ho jata hai.';
+return hasF('qr_entry')
+?'Entry QR: tap QR below, print the poster and put it at your gym entry. Members scan with their phone camera, enter only their ID number, and attendance is marked. A new QR stops the old poster immediately.'
+:lockMsg('qr_entry')+' Until then, mark members present manually from Members/Attendance.';
 if(/plan|price|cost|daam|charge/.test(q))
-return 'Plans: Free ₹0 forever (occasional ads, no card, no time limit), Basic ₹299, Pro ₹599, Premium ₹999, Premium Plus ₹2,999 / month. '
-+'Abhi aapka plan: '+state.plans[g.plan].name+'. Paid plan khud nahi lagta — Plans page se online payment verified ho, ya Request/UPI par NM admin approve kare, tab lagega. Tab tak Free chalta hai. '
-+'IronVault ek app hai sab gyms ke liye; sirf aapke gym ke naam ka custom Naiyer AI system alag hai, uska price features ke hisaab se quote me milega.';
+return 'Plans: Free ₹0 forever (members, manual attendance, fees list, occasional ads), '
++'Basic ₹299 (Entry QR, one-tap WhatsApp reminders, Naiyer AI today’s work, no ads), '
++'Pro ₹599 (reports/chart, absent alert, member portal, data export + auto WhatsApp from the NM number, '
++'500/month — setup by the NM team, coming soon), '
++'Premium ₹999 (auto WhatsApp on your own gym number, fair-use unlimited — setup by the NM team — plus priority support). '
++'Your current plan: '+state.plans[g.plan].name+'. A paid plan starts after verified online payment or NM admin approval; Free keeps running until then.';
 if(/freeze|pause|band|chhutti/.test(q))
-return 'Ek member freeze karna ho to Members page par Freeze dabao — expiry utne din aage badh jayegi. Poora gym pause karna ho to Settings me "Pause / Freeze gym" hai.';
+return 'To freeze one member, tap Freeze on the Members page — expiry moves forward by those days. To pause the whole gym, use “Pause / Freeze gym” in Settings.';
 if(/login|password|account/.test(q))
-return 'Login apne email aur password se hota hai. Naya gym "New gym? Create account" se banta hai aur Free plan turant milta hai. Password kisi ko mat do — NM team kabhi password ya OTP nahi maangti.';
+return 'Login is with your email and password. A new gym starts on the Free plan instantly from “New gym? Create account”. Never share your password — the NM team never asks for your password or OTP.';
 if(/diet|khana|workout|task|exercise/.test(q))
-return 'Member ke daily task uske goal aur weight se bante hain — member QR scan karke apne portal me dekhta hai. Personal diet plan main nahi deta: allergy ka risk hota hai, uske liye trained nutritionist chahiye.';
+return hasF('member_portal')
+?'Member daily tasks are made from their goal and weight — members see them in their portal after QR check-in. I do not give personal diet plans: allergy risk needs a trained nutritionist.'
+:lockMsg('member_portal')+' Member tasks and measurements live in the member portal.';
 if(/support|human|baat|help|madad/.test(q))
-return 'NM team se baat karni ho to Support page se message bhejo — jawab app me aur email par aata hai. Main yahin hu, fees/report/reminder ka kaam main taiyaar kar deta hu.';
+return 'To talk to the NM team, send a message from the Support page — the reply comes in the app and on email. I prepare your fees, reminders and report work right here.';
 if(/theme|color|colour|setting/.test(q))
-return 'Settings me theme aur dashboard ke number card badal sakte ho. Save dabate hi lag jayega.';
-return 'Main aapke gym ke asal data se kaam karta hu. Poochh kar dekho: "aaj ka kaam", "fees pending kaun hai", "reminder banao", "aaj kitne aaye", "kaun gayab hai", "is mahine ka hisaab", ya "plan change karke pro karo".';}
+return 'In Settings you can change the theme and dashboard number cards. Tap Save and it applies immediately.';
+return 'I work from your gym’s real data. Try asking: “today’s work”, “fees due”, “make reminders”, “who came today”, “absent members”, “month account”, or “plan change to pro”.';}
 function fitVault(){const vv=window.visualViewport;const kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
 document.documentElement.style.setProperty('--kb',kb+'px');
 const box=$('vaultBox');if(box.style.display==='flex'){$('vaultLog').scrollTop=$('vaultLog').scrollHeight;}}
@@ -3623,7 +3703,7 @@ $('vaultWork').innerHTML=vaultWorkHtml();
 document.querySelectorAll('[data-vgo]').forEach(b=>b.onclick=()=>{closeVault();go(b.dataset.vgo);});
 if(!$('vaultLog').children.length)
 vaultSay(state?'Hello! I am Naiyer AI. Today’s work is ready above — fees, reminders, absent members and the account. Ask me below if needed.'
-:'Login karo, phir main aapke gym ka aaj ka kaam taiyaar karunga.');
+:'Login first, then I will prepare today’s work for your gym.');
 fitVault();}
 function closeVault(){$('vaultBox').style.display='none';}
 window.openVault=openVault;window.closeVault=closeVault;
@@ -3647,7 +3727,7 @@ $('vaultSend').onclick=()=>vaultAsk($('vaultInput').value);
 $('vaultInput').addEventListener('keydown',e=>{if(e.key==='Enter')vaultAsk($('vaultInput').value);});
 document.querySelectorAll('[data-vq]').forEach(b=>b.onclick=()=>vaultAsk(b.dataset.vq));
 $('vaultConfirm').onclick=async()=>{try{const d=await api('/api/owner/vault/confirm','POST',{proposal_id:proposalId});
-vaultSay(d.note||'Ho gaya.');$('vaultConfirm').style.display='none';proposalId=null;
+vaultSay(d.note||'Done.');$('vaultConfirm').style.display='none';proposalId=null;
 await load();$('vaultWork').innerHTML=vaultWorkHtml();
 document.querySelectorAll('[data-vgo]').forEach(b=>b.onclick=()=>{closeVault();go(b.dataset.vgo);});}
 catch(e){vaultSay(e.message);}};
