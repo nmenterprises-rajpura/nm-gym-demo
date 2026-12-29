@@ -2790,8 +2790,8 @@ enter only their ID number, and attendance is marked.</p>
 To upgrade, pay online below (plan starts after our server verifies the payment),
 or tap <b>Request plan</b> / pay by UPI and NM Enterprises approves it.
 Until then, Free keeps working. If payment fails or you cancel, nothing changes.</p>
-<p class="muted"><b>IronVault is one app for every gym. A custom Nexora system in only your gym's name is separate.</b>
-Custom Nexora is <b>quote-based</b> — price depends on the features you need, and one clear final quote is given before any work starts.</p>
+<p class="muted"><b>IronVault is one app for every gym. A custom Naiyer AI system in only your gym's name is separate.</b>
+Custom Naiyer AI is <b>quote-based</b> — price depends on the features you need, and one clear final quote is given before any work starts.</p>
 <p class="muted"><b>Before you pay:</b> UPI approval usually within 24 hours · Free keeps working until activation ·
 if a paid plan is not activated, the payment is refunded and confirmed in writing.</p></div>
 <div id="plans"></div>
@@ -3192,7 +3192,7 @@ Naiyer AI works with fixed rules inside the app on your own gym data — it is n
       enter: () => { window.go('dashboard'); window.openVault(); glow('#vaultBox'); } },
     { title: '4. Member + Entry QR', text: 'Add member needs only name, phone and fee. The Entry QR poster marks attendance when a member scans and enters only their ID number.',
       enter: () => { window.closeVault(); window.go('members'); glow('#openAddMember'); } },
-    { title: '5. Free forever vs paid', text: 'Free is ₹0 forever, no card and no time limit. In this demo paid plans apply instantly to try and no payment happens; in the real app a paid plan starts after verified online payment or NM admin approval, and Free keeps working until then. IronVault is one app for every gym — a custom Nexora system in only your gym name is separate and quote-based. Start Free in the real app, or ask for a quote.',
+    { title: '5. Free forever vs paid', text: 'Free is ₹0 forever, no card and no time limit. In this demo paid plans apply instantly to try and no payment happens; in the real app a paid plan starts after verified online payment or NM admin approval, and Free keeps working until then. IronVault is one app for every gym — a custom Naiyer AI system in only your gym name is separate and quote-based. Start Free in the real app, or ask for a quote.',
       enter: () => { window.go('plans'); glow('#plans'); } },
   ];
   let step = -1;
@@ -3599,7 +3599,7 @@ return 'Entry QR: neeche QR dabao, poster print karke gym entry par lagao. Membe
 if(/plan|price|cost|daam|charge/.test(q))
 return 'Plans: Free ₹0 forever (occasional ads, no card, no time limit), Basic ₹299, Pro ₹599, Premium ₹999, Premium Plus ₹2,999 / month. '
 +'Abhi aapka plan: '+state.plans[g.plan].name+'. Paid plan khud nahi lagta — Plans page se online payment verified ho, ya Request/UPI par NM admin approve kare, tab lagega. Tab tak Free chalta hai. '
-+'IronVault ek app hai sab gyms ke liye; sirf aapke gym ke naam ka custom Nexora system alag hai, uska price features ke hisaab se quote me milega.';
++'IronVault ek app hai sab gyms ke liye; sirf aapke gym ke naam ka custom Naiyer AI system alag hai, uska price features ke hisaab se quote me milega.';
 if(/freeze|pause|band|chhutti/.test(q))
 return 'Ek member freeze karna ho to Members page par Freeze dabao — expiry utne din aage badh jayegi. Poora gym pause karna ho to Settings me "Pause / Freeze gym" hai.';
 if(/login|password|account/.test(q))
